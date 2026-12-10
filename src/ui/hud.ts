@@ -1,9 +1,18 @@
 import { SCENARIOS } from "../sim/scenarios";
+import {
+  getTune,
+  isAdminEnabled,
+  patchTune,
+  setAdminEnabled,
+  subscribeAdmin,
+  subscribeTune,
+} from "../tune/visualTune";
 
 export interface HudHandlers {
   onTogglePlay: () => void;
   onNext: () => void;
   onOpenSettings: () => void;
+  onBackToMenu: () => void;
   onSpeed: (v: number) => void;
   onHints: (on: boolean) => void;
   onMute: (on: boolean) => void;
@@ -56,12 +65,14 @@ export class Hud {
         </div>
         <div class="tab-game">
           <label>Runner speed
-            <input id="speed" type="range" min="0.25" max="1.25" step="0.25" value="0.5" />
+            <input id="speed" type="range" min="0.25" max="2" step="0.05" value="0.5" />
             <span id="speed-val">0.5x</span>
           </label>
           <label class="check"><input id="hints" type="checkbox" checked /> Coach glow hints</label>
           <label class="check"><input id="mute" type="checkbox" /> Mute</label>
+          <label class="check"><input id="admin" type="checkbox" /> Tune sizes (admin)</label>
           <button id="fullscreen" type="button" class="fullscreen-btn">Enter full screen</button>
+          <button id="back-menu" type="button" class="menu-btn">Back to menu</button>
         </div>
         <div class="tab-scenarios" hidden>
           <p class="hint">Play picks at random from what's on. Next walks through the list.</p>
@@ -69,6 +80,8 @@ export class Hud {
         </div>
         <div class="tab-credits" hidden>
           <p class="credit-line"><strong>Field</strong> Neighborhood park, original art</p>
+          <p class="credit-line"><strong>Baseball</strong> Procedural, original</p>
+          <p class="credit-line"><strong>Players</strong> Cartoon kids; motion from Mixamo (Adobe Mixamo)</p>
         </div>
       </div>
     `;
@@ -95,6 +108,10 @@ export class Hud {
     this.fullscreenBtn.addEventListener("click", () => {
       void this.toggleFullscreen();
     });
+    root.querySelector("#back-menu")!.addEventListener("click", () => {
+      this.setSettingsOpen(false);
+      this.handlers.onBackToMenu();
+    });
     document.addEventListener("fullscreenchange", () => this.syncFullscreenState());
     document.addEventListener("webkitfullscreenchange", () => this.syncFullscreenState());
     document.addEventListener("mozfullscreenchange", () => this.syncFullscreenState());
@@ -106,8 +123,9 @@ export class Hud {
         const t = e.target as Node | null;
         if (!t) return;
         if (this.panel.contains(t) || this.gearBtn.contains(t)) return;
-        this.setSettingsOpen(false);
         const el = t instanceof Element ? t : t.parentElement;
+        if (el?.closest(".admin-panel")) return;
+        this.setSettingsOpen(false);
         if (!el?.closest(".interactive")) e.stopPropagation();
       },
       true,
@@ -122,16 +140,32 @@ export class Hud {
 
     const speed = root.querySelector("#speed") as HTMLInputElement;
     const speedVal = root.querySelector("#speed-val")!;
+    const formatSpeed = (v: number) =>
+      `${v.toFixed(2).replace(/0$/, "")}x`.replace(".00x", ".0x");
+    const syncSpeed = () => {
+      const v = getTune().runnerSpeed;
+      if (document.activeElement !== speed) speed.value = String(v);
+      speedVal.textContent = formatSpeed(v);
+    };
+    syncSpeed();
     speed.addEventListener("input", () => {
       const v = Number(speed.value);
-      speedVal.textContent = `${v.toFixed(2).replace(/0$/, "")}x`.replace(".00x", ".0x");
+      speedVal.textContent = formatSpeed(v);
+      patchTune({ runnerSpeed: v });
       this.handlers.onSpeed(v);
     });
+    subscribeTune(syncSpeed);
     root.querySelector("#hints")!.addEventListener("change", (e) => {
       this.handlers.onHints((e.target as HTMLInputElement).checked);
     });
     root.querySelector("#mute")!.addEventListener("change", (e) => {
       this.handlers.onMute((e.target as HTMLInputElement).checked);
+    });
+    const admin = root.querySelector("#admin") as HTMLInputElement;
+    admin.checked = isAdminEnabled();
+    admin.addEventListener("change", () => setAdminEnabled(admin.checked));
+    subscribeAdmin((on) => {
+      admin.checked = on;
     });
 
     const list = root.querySelector("#scenario-list")!;

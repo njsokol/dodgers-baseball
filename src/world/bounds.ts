@@ -1,4 +1,4 @@
-import { BACKSTOP, FENCE_RADIUS } from "./fieldLayout";
+import { BACKSTOP, BALL_RADIUS, FENCE_RADIUS } from "./fieldLayout";
 
 export type Point = { x: number; z: number };
 
@@ -72,7 +72,7 @@ export function applyFenceBounce(
   position: Point,
   velocity: Point,
   poly: Point[],
-  radius = 1.35,
+  radius = BALL_RADIUS,
 ): { hit: boolean; position: Point; velocity: Point } {
   const inside = pointInPolygon(position, poly);
   if (inside) return { hit: false, position, velocity };

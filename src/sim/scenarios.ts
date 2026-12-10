@@ -211,7 +211,7 @@ function linerToSecond(id: string, name: string, fieldedBy: "LF" | "CF" | "RF"):
       kind: "liner",
       target: spot(fieldedBy, 8),
       speed: 78,
-      launchAngle: 16,
+      launchAngle: 52,
     },
     expected: { fieldedBy, cover: "2B", throwTo: "2B" },
   };

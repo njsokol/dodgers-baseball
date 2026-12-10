@@ -69,6 +69,8 @@ export class BallTrail {
 
   clear() {
     this.pts.length = 0;
+    this.pos.array.fill(0);
+    this.pos.needsUpdate = true;
     this.mesh.visible = false;
   }
 

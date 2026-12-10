@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { bobKid, makeKidMesh, setKidHovered, setKidSelected } from "./kidMesh";
+import { bobKid, makeKidMesh, setHeldBatVisible, setKidHovered, setKidSelected } from "./kidMesh";
 import { clampToPolygon, type Point } from "../world/bounds";
-import { BASES, PLAYER_RADIUS, type BaseId, type PositionId } from "../world/fieldLayout";
+import { BASES, CATCH_MAX_Y, type BaseId, type PositionId } from "../world/fieldLayout";
+import { getTune } from "../tune/visualTune";
 
 export class Player {
   readonly id: string;
@@ -12,6 +13,8 @@ export class Player {
   isBatter = false;
   hasBall = false;
   chaseBall = false;
+  /** Stay on the fly-ball landing mark until the catch or a new order. */
+  campLanding = false;
   covering?: BaseId;
   /** Base this runner legally occupies (undefined while the batter is still running). */
   onBase?: BaseId;
@@ -44,6 +47,7 @@ export class Player {
       team: opts.team,
       catchRing: !this.isRunner,
       isBatter: this.isBatter,
+      isRunner: this.isRunner,
     });
     this.mesh.position.set(opts.x, 0, opts.z);
     this.mesh.userData.playerId = opts.id;
@@ -63,6 +67,10 @@ export class Player {
     setKidHovered(this.mesh, on);
   }
 
+  setHoldingBat(on: boolean) {
+    setHeldBatVisible(this.mesh, on);
+  }
+
   lookAt(x: number, z: number) {
     const dx = x - this.mesh.position.x;
     const dz = z - this.mesh.position.z;
@@ -77,9 +85,10 @@ export class Player {
     this.lookAt(bag.x, bag.z);
   }
 
-  step(dt: number, fence: Point[], ballXZ?: Point) {
+  step(dt: number, fence: Point[], ballXZ?: Point, ballY?: number) {
     let goal = this.target;
-    if (this.chaseBall && ballXZ) {
+    const ballIsLow = ballY === undefined || ballY <= CATCH_MAX_Y;
+    if (this.chaseBall && ballXZ && ballIsLow) {
       goal = new THREE.Vector3(ballXZ.x, 0, ballXZ.z);
     }
     let moving = false;
@@ -101,7 +110,7 @@ export class Player {
     if (!moving && this.isRunner && this.runnerDest && this.onBase) {
       this.faceBase(this.runnerDest);
     }
-    const clamped = clampToPolygon(this.xz, fence, PLAYER_RADIUS + 0.4);
+    const clamped = clampToPolygon(this.xz, fence, getTune().playerRadius + 0.4);
     this.mesh.position.x = clamped.x;
     this.mesh.position.z = clamped.z;
     bobKid(this.mesh, moving, dt);

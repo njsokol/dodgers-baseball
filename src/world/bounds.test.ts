@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyFenceBounce, buildFencePolygon, pointInPolygon } from "./bounds";
+import { BALL_RADIUS } from "./fieldLayout";
 
 describe("stadium fence bounce", () => {
   it("reflects a ball back inside when it crosses the fence", () => {
@@ -8,7 +9,7 @@ describe("stadium fence bounce", () => {
       { x: 170, z: 0 },
       { x: 24, z: 0 },
       poly,
-      1.35,
+      BALL_RADIUS,
     );
 
     expect(result.hit).toBe(true);

@@ -5,9 +5,10 @@ export type ClickTarget =
   | { kind: "fielder"; id: string }
   | { kind: "ball" }
   | { kind: "base"; id: BaseId }
+  | { kind: "spot" }
   | { kind: "ground"; x: number; z: number };
 
-export type HoverKind = "default" | "fielder" | "ball" | "base" | "ground";
+export type HoverKind = "default" | "fielder" | "ball" | "base" | "spot" | "ground";
 
 /** CSS-pixel radius for kid-sized taps on the scaled canvas. */
 const FAT_FINGER_PX = 44;
@@ -25,6 +26,7 @@ export class Input {
     private readonly getFielders: () => THREE.Object3D[],
     private readonly getBases: () => THREE.Object3D[],
     private readonly getBall: () => THREE.Object3D,
+    private readonly getSpot: () => THREE.Object3D | null,
     private readonly onClick: (target: ClickTarget) => void,
     private readonly onHover: (kind: HoverKind, fielderId?: string) => void,
     private readonly onDeselect: () => void,
@@ -63,6 +65,10 @@ export class Input {
     if (baseHits[0]?.object.userData.baseId) {
       return { kind: "base", id: baseHits[0].object.userData.baseId as BaseId };
     }
+    const spot = this.getSpot();
+    if (spot?.visible && this.raycaster.intersectObject(spot, true)[0]) {
+      return { kind: "spot" };
+    }
     const near = this.screenPick();
     if (near) return near;
     if (this.raycaster.ray.intersectPlane(this.ground, this.hit)) {
@@ -100,6 +106,8 @@ export class Input {
       const id = b.userData.baseId as BaseId | undefined;
       if (id) consider(b, { kind: "base", id });
     }
+    const spot = this.getSpot();
+    if (spot?.visible) consider(spot, { kind: "spot" });
     return best;
   }
 
@@ -116,6 +124,7 @@ export class Input {
     if (!target) this.onHover("default");
     else if (target.kind === "fielder") this.onHover("fielder", target.id);
     else if (target.kind === "base") this.onHover("base");
+    else if (target.kind === "spot") this.onHover("spot");
     else if (target.kind === "ball") this.onHover("ball");
     else this.onHover("ground");
   };

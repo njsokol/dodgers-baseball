@@ -1,0 +1,11 @@
+Model Information:
+* title:	Bobby The Ball Player
+* source:	https://sketchfab.com/3d-models/bobby-the-ball-player-33dd08077f5d4fa89c1817c6f780e9e3
+* author:	MattParson (https://sketchfab.com/MattParson)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Bobby The Ball Player" (https://sketchfab.com/3d-models/bobby-the-ball-player-33dd08077f5d4fa89c1817c6f780e9e3) by MattParson (https://sketchfab.com/MattParson) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

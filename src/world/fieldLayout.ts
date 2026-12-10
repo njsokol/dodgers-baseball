@@ -4,9 +4,15 @@ export const FENCE_RADIUS = 148;
 export const BACKSTOP = 28;
 export const BASE_SIZE = 4.0;
 export const PLAYER_RADIUS = 1.1;
-export const BALL_RADIUS = 1.35;
+export const BALL_RADIUS = 0.95;
 /** Horizontal catch / pickup radius used in play and drawn as the outer ring. */
-export const CATCH_RADIUS = 6.5;
+export const CATCH_RADIUS = 4.8;
+/**
+ * Highest a batted ball can be and still be caught or chased.
+ * Above this the ball is still a popup: fielders leave it alone until it comes down.
+ * Stays above the air-catch floor (about 2.4) so a fly can be taken before it bounces.
+ */
+export const CATCH_MAX_Y = 5;
 /** Ball must leave the plate this far before anyone can field it. */
 export const HIT_TRAVEL = 18;
 
@@ -25,7 +31,14 @@ export const DUGOUT_HOME: XZ = { x: 48, z: -18 };
 export const DUGOUT_AWAY: XZ = { x: -48, z: -18 };
 /** Walk-out in front of the visitors dugout, then the batter's box. */
 export const DUGOUT_AWAY_EXIT: XZ = { x: -36, z: -8 };
-export const BATTER_BOX: XZ = { x: -2.6, z: 0.8 };
+/** On-deck walk-up, third-base foul, facing the plate. */
+export const RUNNER_START: XZ = { x: -8.8, z: 2.4 };
+/** Right-handed batter already in the box, ready to swing. */
+export const PLATE_START: XZ = { x: -4.6, z: -2.4 };
+/** Right-handed batter's box (third-base side of the plate). */
+export const BATTER_BOX: XZ = { x: -4.6, z: -2.4 };
+export const RH_BATTER_BOX = { cx: -4.6, cz: -2.4, hw: 1.9, hd: 3.2 };
+export const LH_BATTER_BOX = { cx: 4.6, cz: -2.4, hw: 1.9, hd: 3.2 };
 
 export type BaseId = "home" | "1B" | "2B" | "3B";
 export type PositionId = "P" | "C" | "1B" | "2B" | "3B" | "SS" | "LF" | "CF" | "RF";
